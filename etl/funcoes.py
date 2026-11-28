@@ -31,10 +31,9 @@ def descobrir_encoding(caminho):
         return "latin-1"
 
 
-def ler_arquivo(caminho, colunas_desejadas):
+def ler_arquivo(caminho):
     if caminho.endswith(".xlsx"):
-        tabela = pd.read_excel(caminho, dtype=str)
-        return renomear_colunas(tabela, colunas_desejadas)
+        return pd.read_excel(caminho, dtype=str)
 
     encoding = descobrir_encoding(caminho)
     separador = descobrir_separador(caminho, encoding)
@@ -42,7 +41,6 @@ def ler_arquivo(caminho, colunas_desejadas):
     pedacos = []
     leitor = pd.read_csv(caminho, sep=separador, encoding=encoding, dtype=str, chunksize=config.TAMANHO_BLOCO)
     for pedaco in leitor:
-        pedaco = renomear_colunas(pedaco, colunas_desejadas)
         pedacos.append(pedaco)
     return pd.concat(pedacos)
 

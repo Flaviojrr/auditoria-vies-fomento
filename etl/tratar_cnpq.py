@@ -12,14 +12,13 @@ def tratar_fomento():
 
     for caminho in arquivos:
         print("Lendo", caminho)
-        tabela = funcoes.ler_arquivo(caminho, config.COLUNAS_FOMENTO)
+        tabela = funcoes.ler_arquivo(caminho)
         info = {"fonte": "CNPq fomento", "arquivo": os.path.basename(caminho), "linhas_lidas": len(tabela)}
-
 
         antes = len(tabela)
         tabela = tabela.drop_duplicates()
         info["duplicadas"] = antes - len(tabela)
-
+        tabela = funcoes.renomear_colunas(tabela, config.COLUNAS_FOMENTO)
 
         tabela["ano"] = tabela["ano"].apply(funcoes.limpar_ano)
         antes = len(tabela)
@@ -72,7 +71,7 @@ def tratar_demanda():
 
     for caminho in arquivos:
         print("Lendo", caminho)
-        tabela = funcoes.ler_arquivo(caminho, config.COLUNAS_DEMANDA)
+        tabela = funcoes.renomear_colunas(funcoes.ler_arquivo(caminho), config.COLUNAS_DEMANDA)
         info = {"fonte": "CNPq demanda PQ", "arquivo": os.path.basename(caminho), "linhas_lidas": len(tabela),
                 "duplicadas": 0}
 
