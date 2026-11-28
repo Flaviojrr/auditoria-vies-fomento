@@ -128,7 +128,14 @@ razao_mulher_negra = razao_mulher_negra.iloc[0] if len(razao_mulher_negra) > 0 e
 col1, col2, col3, col4 = st.columns(4)
 col1.metric("Mulheres (bolsas)", porcentagem(mulheres / total if total else None))
 col2.metric("Negros (bolsas)", porcentagem(negros / total if total else None))
-if razao_mulher_negra is None or pd.isna(razao_mulher_negra):
+if len(demanda) == 0:
+    medias = regras.indicadores_fomento(fomento_f, ["perfil"]).set_index("perfil")["valor_medio"]
+    if "Mulher negra" in medias.index and "Homem branco" in medias.index:
+        diferenca = medias["Mulher negra"] / medias["Homem branco"] - 1
+        col3.metric("Valor médio: mulher negra vs homem branco", porcentagem(diferenca))
+    else:
+        col3.metric("Valor médio: mulher negra vs homem branco", "-")
+elif razao_mulher_negra is None or pd.isna(razao_mulher_negra):
     col3.metric("Regra 4/5 – mulher negra", "-")
 elif razao_mulher_negra < 0.8:
     col3.metric("Regra 4/5 – mulher negra", f"{razao_mulher_negra:.2f} ⚠".replace(".", ","))
@@ -167,36 +174,39 @@ with aba1:
 
 
 with aba2:
-    st.write("A bolsa de Produtividade em Pesquisa (PQ) é o topo da carreira. "
-             "Aqui comparo a chance de aprovação de cada perfil com a do **homem branco**.")
-    metricas = {"Regra 4/5 (razão)": "razao_4_5", "Taxa de aprovação": "taxa_aprovacao",
-                "Propostas enviadas": "qtd_submetidas"}
-    escolha = st.selectbox("Métrica ", list(metricas.keys()))
-    coluna = metricas[escolha]
-    eixo = st.radio("Ver por", ["Ano", "Região", "Grande área"], horizontal=True)
-    colunas_eixo = {"Ano": "ano", "Região": "regiao", "Grande área": "grande_area"}
-
-    dados = regras.indicadores_demanda(demanda_sem_filtro_pessoa, [colunas_eixo[eixo], "perfil"])
-    dados = dados[dados["perfil"].isin(perfis_grafico)]
-    if eixo == "Ano":
-        grafico = px.line(dados, x="ano", y=coluna, color="perfil", markers=True, color_discrete_map=CORES,
-                          labels={coluna: escolha, "ano": "Ano", "perfil": "Perfil"})
+    if len(demanda) == 0:
+        st.warning("Os dados das chamadas de bolsa PQ (propostas enviadas e aprovadas) ainda não foram carregados, "
+                   "porque o Painel de Chamadas PQ do CNPq não oferece download dos dados.")
     else:
-        grafico = px.bar(dados, x=colunas_eixo[eixo], y=coluna, color="perfil", barmode="group",
-                         color_discrete_map=CORES, labels={coluna: escolha, "perfil": "Perfil"})
-    if coluna == "razao_4_5":
-        grafico.add_hline(y=0.8, line_dash="dash", line_color="red", annotation_text="limite 0,80")
-    st.plotly_chart(grafico, width="stretch")
+        st.write("A bolsa de Produtividade em Pesquisa (PQ) é o topo da carreira. "
+                 "Aqui comparo a chance de aprovação de cada perfil com a do **homem branco**.")
+        metricas = {"Regra 4/5 (razão)": "razao_4_5", "Taxa de aprovação": "taxa_aprovacao",
+                    "Propostas enviadas": "qtd_submetidas"}
+        escolha = st.selectbox("Métrica ", list(metricas.keys()))
+        coluna = metricas[escolha]
+        eixo = st.radio("Ver por", ["Ano", "Região", "Grande área"], horizontal=True)
+        colunas_eixo = {"Ano": "ano", "Região": "regiao", "Grande área": "grande_area"}
 
-    st.subheader("Resultado da auditoria no período e filtros escolhidos")
-    resumo = regras.indicadores_demanda(demanda_sem_filtro_pessoa, ["perfil"])
-    resumo["resultado"] = "ok"
-    resumo.loc[resumo["razao_4_5"] < 0.8, "resultado"] = "⚠ indício de viés"
-    resumo = resumo.sort_values("razao_4_5")
-    st.dataframe(resumo[["perfil", "qtd_submetidas", "qtd_aprovadas", "taxa_aprovacao", "razao_4_5", "resultado"]],
-                 hide_index=True)
-    st.caption("A regra dos 4/5 mostra onde investigar, mas sozinha não prova discriminação.")
+        dados = regras.indicadores_demanda(demanda_sem_filtro_pessoa, [colunas_eixo[eixo], "perfil"])
+        dados = dados[dados["perfil"].isin(perfis_grafico)]
+        if eixo == "Ano":
+            grafico = px.line(dados, x="ano", y=coluna, color="perfil", markers=True, color_discrete_map=CORES,
+                              labels={coluna: escolha, "ano": "Ano", "perfil": "Perfil"})
+        else:
+            grafico = px.bar(dados, x=colunas_eixo[eixo], y=coluna, color="perfil", barmode="group",
+                             color_discrete_map=CORES, labels={coluna: escolha, "perfil": "Perfil"})
+        if coluna == "razao_4_5":
+            grafico.add_hline(y=0.8, line_dash="dash", line_color="red", annotation_text="limite 0,80")
+        st.plotly_chart(grafico, width="stretch")
 
+        st.subheader("Resultado da auditoria no período e filtros escolhidos")
+        resumo = regras.indicadores_demanda(demanda_sem_filtro_pessoa, ["perfil"])
+        resumo["resultado"] = "ok"
+        resumo.loc[resumo["razao_4_5"] < 0.8, "resultado"] = "⚠ indício de viés"
+        resumo = resumo.sort_values("razao_4_5")
+        st.dataframe(resumo[["perfil", "qtd_submetidas", "qtd_aprovadas", "taxa_aprovacao", "razao_4_5", "resultado"]],
+                     hide_index=True)
+        st.caption("A regra dos 4/5 mostra onde investigar, mas sozinha não prova discriminação.")
 
 with aba3:
     st.info("A base de discentes da CAPES 2021-2024 não tem sexo nem raça. "

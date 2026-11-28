@@ -18,7 +18,16 @@ demanda, relatorio2 = tratar_cnpq.tratar_demanda()
 print("=== 2. Tratando os dados da CAPES ===")
 formacao, relatorio3 = tratar_capes.tratar_capes()
 
-if len(fomento) == 0 or len(demanda) == 0 or len(formacao) == 0:
+if len(demanda) == 0:
+    print("Aviso: sem arquivos das chamadas PQ. A carga continua sem esses dados.")
+    demanda = pd.DataFrame({
+        "ano": pd.Series(dtype="int"), "sexo": pd.Series(dtype="str"), "cor_raca": pd.Series(dtype="str"),
+        "grupo_racial": pd.Series(dtype="str"), "perfil": pd.Series(dtype="str"), "uf": pd.Series(dtype="str"),
+        "regiao": pd.Series(dtype="str"), "grande_area": pd.Series(dtype="str"), "area": pd.Series(dtype="str"),
+        "nivel": pd.Series(dtype="str"), "qtd_submetidas": pd.Series(dtype="int"), "qtd_aprovadas": pd.Series(dtype="int"),
+    })
+
+if len(fomento) == 0 or len(formacao) == 0:
     print("ERRO: falta arquivo em alguma pasta de data/raw. Veja o README.")
     exit()
 
