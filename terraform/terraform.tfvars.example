@@ -1,0 +1,2 @@
+# Copie para terraform.tfvars e coloque o nome do seu projeto na Aiven
+projeto = "nome-do-seu-projeto"
