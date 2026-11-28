@@ -1,7 +1,3 @@
-# Programa principal do ETL
-# Como rodar (na pasta principal do projeto):
-#     python etl/main.py
-
 import os
 
 import pandas as pd
@@ -36,7 +32,7 @@ os.makedirs(config.PASTA_SAIDA, exist_ok=True)
 fomento.to_csv(config.PASTA_SAIDA + "/fomento_tratado.csv", index=False, sep=";", encoding="utf-8-sig")
 demanda.to_csv(config.PASTA_SAIDA + "/demanda_pq_tratado.csv", index=False, sep=";", encoding="utf-8-sig")
 formacao.to_csv(config.PASTA_SAIDA + "/formacao_capes_tratado.csv", index=False, sep=";", encoding="utf-8-sig")
-# Resumo de quantas linhas entraram e saíram de cada arquivo original
+
 pd.DataFrame(relatorio).to_csv(config.PASTA_SAIDA + "/resumo_tratamento.csv", index=False, sep=";", encoding="utf-8-sig")
 
 print("\n=== 4. Carregando no banco ===")

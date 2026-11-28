@@ -1,6 +1,3 @@
-# Painel da Auditoria de Viés Étnico-Gênero no Fomento à Pesquisa
-# Rodar:  streamlit run dashboard/app.py
-
 import os
 
 import pandas as pd
@@ -13,7 +10,7 @@ import regras
 
 st.set_page_config(page_title="Auditoria de Viés no Fomento", layout="wide")
 
-# Cores fixas por perfil, para a cor não mudar quando o filtro muda
+
 CORES = {
     "Homem branco": "#257de0", "Mulher branca": "#84b9f3",
     "Homem negro": "#f47230", "Mulher negra": "#f7a77d",
@@ -24,8 +21,6 @@ CORES = {
 }
 
 
-# ---------------- Conexão com o banco ----------------
-# No Streamlit Cloud a senha fica nos Secrets. No computador, fica no arquivo .env
 def pegar_url():
     load_dotenv()
     url = os.getenv("DATABASE_URL_DASHBOARD") or os.getenv("DATABASE_URL")
@@ -34,7 +29,7 @@ def pegar_url():
     return url.replace("postgres://", "postgresql://", 1)
 
 
-@st.cache_data(ttl=600)  # guarda o resultado por 10 minutos para não ficar consultando o banco
+@st.cache_data(ttl=600)
 def carregar_dados():
     banco = create_engine(pegar_url())
     fomento = pd.read_sql("""
@@ -59,7 +54,7 @@ def carregar_dados():
         FROM fomento.fato_formacao c
         JOIN fomento.dim_localidade l ON l.id_localidade = c.id_localidade
         JOIN fomento.dim_area a ON a.id_area = c.id_area""", banco)
-    # NUMERIC do banco vem como texto/decimal: converto para número
+
     fomento["valor_pago"] = fomento["valor_pago"].astype(float)
     fomento["qtd_beneficiarios"] = fomento["qtd_beneficiarios"].astype(float)
     return fomento, demanda, formacao
@@ -70,12 +65,12 @@ fomento, demanda, formacao = carregar_dados()
 st.title("Auditoria de Viés Étnico-Gênero no Fomento à Pesquisa")
 st.caption("Dados abertos do CNPq e da CAPES · ODS 5 (Igualdade de Gênero) e ODS 18 (Igualdade Étnico-Racial)")
 
-# ---------------- Filtros (valem para o painel todo) ----------------
+
 st.sidebar.header("Filtros")
-anos = sorted(fomento["ano"].unique())
+anos = sorted(set(fomento["ano"]) | set(demanda["ano"]) | set(formacao["ano"]))
 ano_inicio, ano_fim = st.sidebar.select_slider("Período", options=anos, value=(anos[0], anos[-1]))
 regioes = st.sidebar.multiselect("Região", sorted(fomento["regiao"].unique()))
-# Os estados que aparecem dependem da região escolhida
+
 if regioes:
     ufs_possiveis = fomento[fomento["regiao"].isin(regioes)]["uf"].unique()
 else:
@@ -108,10 +103,10 @@ def aplicar_filtros(tabela, filtrar_pessoa):
 
 fomento_f = aplicar_filtros(fomento, True)
 demanda_f = aplicar_filtros(demanda, True)
-formacao_f = aplicar_filtros(formacao, False)   # a CAPES não tem sexo nem raça
+formacao_f = aplicar_filtros(formacao, False)
 if faixas:
     formacao_f = formacao_f[formacao_f["faixa_etaria"].isin(faixas)]
-# Para comparar com o homem branco, não posso filtrar sexo/raça (senão ele some)
+
 demanda_sem_filtro_pessoa = aplicar_filtros(demanda, False)
 
 
@@ -121,7 +116,6 @@ def porcentagem(numero):
     return f"{numero * 100:.1f}%".replace(".", ",")
 
 
-# ---------------- KPIs ----------------
 total = fomento_f["qtd_beneficiarios"].sum()
 mulheres = fomento_f[fomento_f["sexo"] == "Feminino"]["qtd_beneficiarios"].sum()
 negros = fomento_f[fomento_f["grupo_racial"] == "Negra"]["qtd_beneficiarios"].sum()
@@ -145,7 +139,7 @@ st.caption("Regra dos 4/5: taxa de aprovação PQ do grupo ÷ taxa do homem bran
 
 aba1, aba2, aba3 = st.tabs(["Fomento (CNPq)", "Auditoria bolsas PQ", "Formação (CAPES)"])
 
-# ---------------- Aba 1: Fomento ----------------
+
 with aba1:
     metricas = {"Valor médio por pessoa (R$)": "valor_medio",
                 "Valor total pago (R$)": "valor_pago",
@@ -159,7 +153,7 @@ with aba1:
                       labels={coluna: escolha, "ano": "Ano", "perfil": "Perfil"})
     st.plotly_chart(grafico, width="stretch")
 
-    # Drill-down: escolho uma grande área e vejo as áreas dentro dela
+
     st.subheader("Detalhar por área")
     grande_area = st.selectbox("Escolha a grande área", sorted(fomento_f["grande_area"].unique()))
     detalhe = fomento_f[fomento_f["grande_area"] == grande_area]
@@ -171,7 +165,7 @@ with aba1:
     with st.expander("Ver tabela"):
         st.dataframe(detalhe)
 
-# ---------------- Aba 2: Auditoria PQ ----------------
+
 with aba2:
     st.write("A bolsa de Produtividade em Pesquisa (PQ) é o topo da carreira. "
              "Aqui comparo a chance de aprovação de cada perfil com a do **homem branco**.")
@@ -203,7 +197,7 @@ with aba2:
                  hide_index=True)
     st.caption("A regra dos 4/5 mostra onde investigar, mas sozinha não prova discriminação.")
 
-# ---------------- Aba 3: Formação ----------------
+
 with aba3:
     st.info("A base de discentes da CAPES 2021-2024 não tem sexo nem raça. "
             "Esta aba mostra o contexto da formação na pós-graduação.")
@@ -222,7 +216,7 @@ with aba3:
                      labels={coluna: escolha, "grau_academico": "Grau"})
     st.plotly_chart(grafico, width="stretch")
 
-    # Drill-down: região -> UF
+
     st.subheader("Detalhar por estado")
     regiao = st.selectbox("Escolha a região", sorted(formacao_f["regiao"].unique()))
     por_uf = regras.indicadores_formacao(formacao_f[formacao_f["regiao"] == regiao], ["uf"])

@@ -1,8 +1,3 @@
--- Passa os dados das tabelas temporárias (stg_...) para o modelo estrela.
--- As tabelas stg_ são criadas pelo Python com o pandas (to_sql).
-
--- ---------- DIMENSÕES ----------
-
 INSERT INTO fomento.dim_perfil (sexo, cor_raca, grupo_racial, perfil)
 SELECT DISTINCT sexo, cor_raca, grupo_racial, perfil FROM fomento.stg_fomento
 UNION
@@ -28,8 +23,6 @@ SELECT DISTINCT modalidade, categoria FROM fomento.stg_fomento;
 INSERT INTO fomento.dim_nivel (nivel)
 SELECT DISTINCT nivel FROM fomento.stg_demanda;
 
--- ---------- FATOS ----------
-
 INSERT INTO fomento.fato_fomento
 SELECT s.ano, p.id_perfil, l.id_localidade, a.id_area, m.id_modalidade, s.qtd_beneficiarios, s.valor_pago
 FROM fomento.stg_fomento s
@@ -53,7 +46,6 @@ FROM fomento.stg_formacao s
 JOIN fomento.dim_localidade l ON l.uf = s.uf AND l.regiao = s.regiao
 JOIN fomento.dim_area a ON a.grande_area = s.grande_area AND a.area = s.area_avaliacao;
 
--- Apaga as tabelas temporárias
 DROP TABLE fomento.stg_fomento;
 DROP TABLE fomento.stg_demanda;
 DROP TABLE fomento.stg_formacao;

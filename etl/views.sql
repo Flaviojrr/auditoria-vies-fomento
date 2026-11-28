@@ -1,7 +1,3 @@
--- Views com as principais regras de negócio, para consultar direto no banco
-
--- Taxa de aprovação das bolsas PQ por perfil e ano (RN06)
--- e comparação com o homem branco (regra dos 4/5 - RN03)
 CREATE OR REPLACE VIEW fomento.vw_taxa_aprovacao AS
 SELECT
     d.ano,
@@ -25,7 +21,6 @@ FROM fomento.vw_taxa_aprovacao t
 JOIN fomento.vw_taxa_aprovacao r ON r.ano = t.ano AND r.perfil = 'Homem branco'
 WHERE t.submetidas >= 5;
 
--- Valor médio recebido por perfil e ano (RN05)
 CREATE OR REPLACE VIEW fomento.vw_valor_medio AS
 SELECT
     f.ano,

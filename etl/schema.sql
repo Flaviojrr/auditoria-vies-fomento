@@ -1,7 +1,3 @@
--- Criação das tabelas do banco (modelo estrela)
--- Dimensões: perfil, localidade, área, modalidade, nível
--- Fatos: fomento (CNPq), demanda PQ (CNPq) e formação (CAPES)
-
 CREATE SCHEMA IF NOT EXISTS fomento;
 
 DROP TABLE IF EXISTS fomento.fato_fomento CASCADE;
@@ -13,14 +9,12 @@ DROP TABLE IF EXISTS fomento.dim_area CASCADE;
 DROP TABLE IF EXISTS fomento.dim_modalidade CASCADE;
 DROP TABLE IF EXISTS fomento.dim_nivel CASCADE;
 
--- ---------- DIMENSÕES ----------
-
 CREATE TABLE fomento.dim_perfil (
     id_perfil    SERIAL PRIMARY KEY,
     sexo         VARCHAR(15),
     cor_raca     VARCHAR(15),
-    grupo_racial VARCHAR(15),   -- Negra = Preta + Parda
-    perfil       VARCHAR(40)    -- ex: "Mulher negra"
+    grupo_racial VARCHAR(15),
+    perfil       VARCHAR(40)
 );
 
 CREATE TABLE fomento.dim_localidade (
@@ -46,16 +40,14 @@ CREATE TABLE fomento.dim_nivel (
     nivel    VARCHAR(50)
 );
 
--- ---------- FATOS ----------
-
 CREATE TABLE fomento.fato_fomento (
     ano               SMALLINT,
     id_perfil         INT REFERENCES fomento.dim_perfil,
     id_localidade     INT REFERENCES fomento.dim_localidade,
     id_area           INT REFERENCES fomento.dim_area,
     id_modalidade     INT REFERENCES fomento.dim_modalidade,
-    qtd_beneficiarios NUMERIC(12,2),   -- pode ser quebrado (metodologia do CNPq)
-    valor_pago        NUMERIC(16,2)    -- dinheiro: NUMERIC e não FLOAT
+    qtd_beneficiarios NUMERIC(12,2),
+    valor_pago        NUMERIC(16,2)
 );
 
 CREATE TABLE fomento.fato_demanda_pq (

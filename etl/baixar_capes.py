@@ -1,7 +1,3 @@
-# Baixa os arquivos CSV da CAPES (Discentes da Pós-Graduação)
-# Esses arquivos passam de 100 MB, que é o limite do GitHub, por isso não ficam no repositório.
-# Como rodar (na pasta principal do projeto):  python etl/baixar_capes.py
-
 import os
 import requests
 
@@ -23,7 +19,7 @@ for ano in config.LINKS_CAPES:
         print("Erro ao baixar", ano, "- o site respondeu", resposta.status_code)
         continue
     arquivo = open(destino, "wb")
-    # O arquivo é grande, então salvo aos poucos (1 MB por vez)
+
     for parte in resposta.iter_content(chunk_size=1024 * 1024):
         arquivo.write(parte)
     arquivo.close()
