@@ -142,7 +142,11 @@ elif razao_mulher_negra < 0.8:
 else:
     col3.metric("Regra 4/5 – mulher negra", f"{razao_mulher_negra:.2f} ✓".replace(".", ","))
 col4.metric("Raça não declarada", porcentagem(nao_declarada / total if total else None))
-st.caption("Regra dos 4/5: taxa de aprovação PQ do grupo ÷ taxa do homem branco. Abaixo de 0,80 = indício de viés.")
+if len(demanda) == 0:
+    st.caption("Valor médio = valor pago ÷ beneficiários. O valor de cada bolsa é tabelado; a diferença mostra "
+               "que os grupos estão em modalidades diferentes (ex.: Iniciação Científica x bolsa PQ).")
+else:
+    st.caption("Regra dos 4/5: taxa de aprovação PQ do grupo ÷ taxa do homem branco. Abaixo de 0,80 = indício de viés.")
 
 aba1, aba2, aba3 = st.tabs(["Fomento (CNPq)", "Auditoria bolsas PQ", "Formação (CAPES)"])
 
